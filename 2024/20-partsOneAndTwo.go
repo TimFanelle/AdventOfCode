@@ -18,7 +18,7 @@ func main(){
 var aStarMemo = make(map[PointPair][]Point)
 
 func p1() {
-	grid := readInput_20("2024/20-input.txt")
+	grid := readInput_20("20-input.txt")
 	start, end := getStartEnd(grid)
 	path, _ := AStar(start, end, grid)
 	pthCopy := make([]Point, len(path))
@@ -34,7 +34,7 @@ func p1() {
 	cheatCounts := make(map[int]int)
 
 	for i, p := range path{
-		viableCheats := getPointsFromManhattan(p, grid, 2)
+		viableCheats := getPointsFromManhattan(p, end, grid, 2)
 		for _, c := range viableCheats{
 			if grid[c.Y][c.X] != "#"{
 				lenTo := i + distMemo[PointPair{p1: c, p2: end}]+1
@@ -55,7 +55,7 @@ func p1() {
 }
 
 func p2(){
-	grid := readInput_20("2024/20-input.txt")
+	grid := readInput_20("20-input.txt")
 	start, end := getStartEnd(grid)
 	path, _ := AStar(start, end, grid)
 	pthCopy := make([]Point, len(path))
@@ -71,7 +71,7 @@ func p2(){
 	cheatCounts := make(map[int]int)
 
 	for i, p := range path{
-		viableCheats := getPointsFromManhattan(p, grid, 20)
+		viableCheats := getPointsFromManhattan(p, end, grid, 20)
 		for _, c := range viableCheats{
 			if grid[c.Y][c.X] == "."{
 				lenTo := i + distMemo[PointPair{p1: c, p2: end}]+1
@@ -232,12 +232,12 @@ func reconstructPath(cameFrom map[Point]*Point, current Point) []Point {
 	return path
 }
 
-func getPointsFromManhattan(p Point, g [][]string, cD int) []Point {
+func getPointsFromManhattan(p, endpoint Point, g [][]string, cD int) []Point {
 	viable := []Point{}
 	for i := 0; i < len(g); i++{
 		for j := 0; j < len(g[i]); j++{
 			temp := Point{X:j, Y:i}
-			if temp != p && ManhattanDistance(p, temp) <= cD{
+			if temp != p && (ManhattanDistance(p, temp) <= cD || (ManhattanDistance(p, temp) < cD && p == endpoint)){
 				viable = append(viable, temp)
 			}
 		}
